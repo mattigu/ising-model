@@ -51,18 +51,25 @@ function simulate(grid, temperature) {
 function draw(N, grid) {
     const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d");
-    ctx.fillRect(10, 10, 50, 50)
 
+    const imageData = ctx.createImageData(N, N);
+    const data = imageData.data;
 
-    for (var i = 0; i < N; i++) {
-        for (var j = 0; j < N; j++) {
-            if (grid[i][j] == valueForPositive)
-                ctx.fillStyle = "black"
-            else
-                ctx.fillStyle = "white"
-            ctx.fillRect(i, j, 1, 1)
+    for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) {
+
+            const index = (i * N + j) * 4;
+
+            const color = grid[i][j] === valueForPositive ? 0 : 255;
+
+            data[index] = color;     // R
+            data[index + 1] = color; // G
+            data[index + 2] = color; // B
+            data[index + 3] = 255;   // Alpha
         }
     }
+
+    ctx.putImageData(imageData, 0, 0);
 }
 
 function mainLoop(timestamp) {
