@@ -8,6 +8,15 @@
 <body>
     <canvas id="canvas" width="256" height="256"></canvas>
 
+    <label> Solve method</label>
+    <form id="solve_method">
+        <fieldset>
+            <legend>Solve method</legend>
+            <label><input type="radio" name="method" value="metropolis">metropolis</label>
+            <label><input type="radio" name="method" value="wolff">wolff</label>
+        </fieldset>
+    </form>
+
     <label for="temperature_slider" title="Temperature"> Temperature</label>
     <input type="range" min="0" max="100" value="5" id="temperature_slider">
     <span id="temperature_value">50</span>

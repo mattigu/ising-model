@@ -1,5 +1,6 @@
 let temperature = 1
 let paused = false;
+let solve_method = "metropolis"
 
 const SIZE = 256
 const valueForNegative = -1
@@ -36,6 +37,7 @@ const temp_slider = document.getElementById("temperature_slider")
 const temp_value = document.getElementById("temperature_value")
 
 const pause_button = document.getElementById("pause_button")
+const solve_method_form = document.getElementById("solve_method")
 
 temp_slider.addEventListener("input", (event) => {
     const value = event.target.value;
@@ -52,7 +54,10 @@ pause_button.addEventListener("click", () => {
         paused = true
         pause_button.value = "start"
     }
+});
 
+solve_method_form.addEventListener('change', (event) => {
+    solve_method = event.target.value;
 });
 
 function init_random(grid) {
@@ -63,6 +68,8 @@ function init_random(grid) {
         }
     }
 }
+
+function simulate_metropolis(grid, temperature) { }
 
 function simulate_wolff(grid, temperature) {
     const row = Math.floor(Math.random() * grid.size);
@@ -133,7 +140,12 @@ function mainLoop(timestamp) {
         return;
     }
 
-    simulate_wolff(grid, temperature)
+    if (solve_method === "metropolis") {
+        simulate_metropolis(grid, temperature)
+    } else {
+        simulate_wolff(grid, temperature)
+    }
+
     draw(grid)
 
     requestAnimationFrame(mainLoop);
