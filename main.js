@@ -5,16 +5,30 @@ const SIZE = 256
 const valueForNegative = -1
 const valueForPositive = 1
 
-// 2d array with values -1 or 1
-let grid = makeGrid(SIZE, SIZE)
+class Grid {
+    #size
+    #data
 
-function makeGrid(width, height) {
-    const grid = Array.from(
-        { length: height },
-        () => new Int8Array(width)
-    );
-    return grid
+    constructor(size) {
+        this.#size = size
+        this.#data = new Int8Array(size * size)
+    }
+
+    get(row, col) {
+        return this.#data[row * this.#size + col]
+    }
+
+    set(row, col, value) {
+        this.#data[row * this.#size + col] = value
+    }
+
+    get size() { return this.#size }
+    get data() { return this.#data }
+
 }
+// 2d array with values -1 or 1
+let grid = new Grid(SIZE)
+
 
 // Set values
 const temp_slider = document.getElementById("temperature_slider")
@@ -41,17 +55,19 @@ pause_button.addEventListener("click", () => {
 });
 
 function simulate(grid, temperature) {
-    for (const row of grid) {
-        for (let i = 0; i < row.length; i++) {
-            row[i] = Math.random() < 0.5 ? -1 : 1;
+    for (let row = 0; row < grid.size; row++) {
+        for (let col = 0; col < grid.size; col++) {
+            const value = Math.random() < 0.5 ? -1 : 1
+            grid.set(row, col, value)
         }
     }
 }
 
-function draw(N, grid) {
+function draw(grid) {
     const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d");
 
+    const N = grid.size
     const imageData = ctx.createImageData(N, N);
     const data = imageData.data;
 
@@ -60,7 +76,7 @@ function draw(N, grid) {
 
             const index = (i * N + j) * 4;
 
-            const color = grid[i][j] === valueForPositive ? 0 : 255;
+            const color = grid.get(i, j) === valueForPositive ? 0 : 255;
 
             data[index] = color;     // R
             data[index + 1] = color; // G
@@ -78,7 +94,7 @@ function mainLoop(timestamp) {
     }
 
     simulate(grid, temperature)
-    draw(SIZE, grid)
+    draw(grid)
 
     requestAnimationFrame(mainLoop);
 }
