@@ -28,6 +28,7 @@ class Grid {
 }
 // 2d array with values -1 or 1
 let grid = new Grid(SIZE)
+init_random(grid)
 
 
 // Set values
@@ -54,7 +55,7 @@ pause_button.addEventListener("click", () => {
 
 });
 
-function simulate(grid, temperature) {
+function init_random(grid) {
     for (let row = 0; row < grid.size; row++) {
         for (let col = 0; col < grid.size; col++) {
             const value = Math.random() < 0.5 ? -1 : 1
@@ -62,6 +63,45 @@ function simulate(grid, temperature) {
         }
     }
 }
+
+function simulate_wolff(grid, temperature) {
+    const row = Math.floor(Math.random() * grid.size);
+    const col = Math.floor(Math.random() * grid.size);
+
+
+    function neighbours(grid_size, row, col) {
+        const left = { row: row, col: (col - 1 + grid_size) % grid_size }
+        const right = { row: row, col: (col + 1) % grid_size }
+        const up = { row: (row - 1 + grid_size) % grid_size, col: col }
+        const down = { row: (row + 1) % grid_size, col: col }
+
+        return [up, down, left, right]
+    }
+
+    function wolff_step(grid, seed_row, seed_col, temperature, J) {
+        const p_add = 1 - Math.exp(-2 * J / temperature);
+        const cluster_spin = grid.get(seed_row, seed_col)
+
+        grid.set(seed_row, seed_col, -cluster_spin)
+        const to_visit = [{ row: seed_row, col: seed_col }]
+
+        while (to_visit.length > 0) {
+            const { row, col } = to_visit.pop()
+
+            for (const p of neighbours(grid.size, row, col)) {
+                const spin = grid.get(p.row, p.col)
+                if (spin === cluster_spin && Math.random() < p_add) {
+                    grid.set(p.row, p.col, -cluster_spin);
+                    to_visit.push(p);
+                }
+            }
+
+        }
+    }
+    wolff_step(grid, row, col, temperature, 1)
+}
+
+
 
 function draw(grid) {
     const canvas = document.getElementById("canvas");
@@ -93,7 +133,7 @@ function mainLoop(timestamp) {
         return;
     }
 
-    simulate(grid, temperature)
+    simulate_wolff(grid, temperature)
     draw(grid)
 
     requestAnimationFrame(mainLoop);
